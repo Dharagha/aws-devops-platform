@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars and adjust. Never commit real tfvars with
+# account-specific values to a public repo.
+aws_region        = "us-east-1"
+project_name      = "demo-api"
+environment       = "demo"
+github_repository = "your-github-username/portfolio-demo"
