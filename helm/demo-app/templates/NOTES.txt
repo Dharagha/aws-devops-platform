@@ -1,0 +1,12 @@
+Demo app deployed to namespace {{ .Release.Namespace }}.
+
+Check it:
+  kubectl -n {{ .Release.Namespace }} get pods,svc,ingress,hpa
+  kubectl -n {{ .Release.Namespace }} rollout status deploy/{{ include "demo-app.fullname" . }}
+
+Get the ALB address (needs the AWS Load Balancer Controller):
+  kubectl -n {{ .Release.Namespace }} get ingress {{ include "demo-app.fullname" . }} -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'
+
+Roll back to the previous release if a deploy misbehaves:
+  helm -n {{ .Release.Namespace }} history {{ .Release.Name }}
+  helm -n {{ .Release.Namespace }} rollback {{ .Release.Name }}
