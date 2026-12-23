@@ -1,7 +1,10 @@
 name: CI/CD
 
-# Pull requests: test + validate only.
-# Push to main: test, build, push to ECR, deploy to EKS.
+# Pull requests: test, validate Terraform, build the image (no push).
+# Push to main: same, plus push to ECR and deploy to EKS — but only once
+# the AWS repository variables below are set. Until then (demo not deployed
+# to AWS), the push/deploy jobs are skipped instead of failing, so a green
+# run honestly means: tests pass, Terraform validates, image builds.
 # AWS auth is OIDC (short-lived tokens) — no long-lived access keys in GitHub.
 #
 # Required GitHub repository variables (Settings > Secrets and variables >
@@ -57,9 +60,29 @@ jobs:
           terraform init -backend=false
           terraform validate
 
+  build:
+    name: Build image (no push)
+    needs: [test, terraform]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build (multi-arch, not pushed)
+        uses: docker/build-push-action@v6
+        with:
+          context: app
+          platforms: linux/amd64,linux/arm64
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
   build-push:
     name: Build and push image
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Skipped until the demo is actually deployed to AWS and the repository
+    # variables below are set from `terraform output`.
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      vars.AWS_ROLE_ARN != '' && vars.ECR_REPOSITORY_URL != ''
     needs: [test, terraform]
     runs-on: ubuntu-latest
     permissions:
@@ -99,7 +122,9 @@ jobs:
 
   deploy:
     name: Deploy to EKS
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      vars.AWS_ROLE_ARN != '' && vars.EKS_CLUSTER_NAME != ''
     needs: build-push
     runs-on: ubuntu-latest
     permissions:
