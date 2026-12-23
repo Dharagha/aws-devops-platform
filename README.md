@@ -232,3 +232,14 @@ terraform/            VPC, EKS, ECR, IAM (IRSA + GitHub OIDC)
 *Built by Tom — DevOps / platform engineer, Bengaluru. I help startups
 ship to production on AWS safely and stop overpaying for it: AWS cost
 audits, EKS + CI/CD launches, and fractional platform engineering.*
+
+
+## Templates
+
+Production-ready kits based on this platform, available on Gumroad:
+
+- [EKS Launch Kit](https://dharagha.gumroad.com/l/bmnrzq) — $39
+- [GitHub Actions to EKS Deploy Kit](https://dharagha.gumroad.com/l/nrowow) — $39
+- [AWS Cost Audit Kit](https://dharagha.gumroad.com/l/vtefyd) — $29
+- [EKS Upgrade Runbook Kit](https://dharagha.gumroad.com/l/rnwmwa) — $29
+- [Kubernetes Production Readiness Kit](https://dharagha.gumroad.com/l/ytmsms) — $29
